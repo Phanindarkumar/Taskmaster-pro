@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskMaster Pro - Smart Task Management</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- <link rel="manifest" href="manifest.json"> -->
+    <meta name="theme-color" content="#6366f1">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <i class="fas fa-tasks"></i>
+                <span>TaskMaster Pro</span>
+            </div>
+            <div class="nav-menu" id="navMenu">
+                <a href="#dashboard" class="nav-link active" data-section="dashboard">
+                    <i class="fas fa-home"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#tasks" class="nav-link" data-section="tasks">
+                    <i class="fas fa-list-check"></i>
+                    <span>Tasks</span>
+                </a>
+                <a href="#calendar" class="nav-link" data-section="calendar">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>Calendar</span>
+                </a>
+                <a href="#workout" class="nav-link" data-section="workout">
+                    <i class="fas fa-dumbbell"></i>
+                    <span>Workout</span>
+                </a>
+                <a href="#timetable" class="nav-link" data-section="timetable">
+                    <i class="fas fa-clock"></i>
+                    <span>Timetable</span>
+                </a>
+            </div>
+            <div class="nav-toggle" id="navToggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="section active">
+            <div class="section-header">
+                <h1>Dashboard</h1>
+                <p>Welcome back! Here's your task overview</p>
+            </div>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-tasks"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="totalTasks">0</h3>
+                        <p>Total Tasks</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="completedTasks">0</h3>
+                        <p>Completed</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="pendingTasks">0</h3>
+                        <p>Pending</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="overdueTasks">0</h3>
+                        <p>Overdue</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="dashboard-card">
+                    <h3>Recent Tasks</h3>
+                    <div id="recentTasks" class="recent-tasks"></div>
+                </div>
+                <div class="dashboard-card">
+                    <h3>Today's Schedule</h3>
+                    <div id="todaySchedule" class="today-schedule"></div>
+                </div>
+                <div class="dashboard-card">
+                    <h3>Workout Progress</h3>
+                    <div id="workoutProgress" class="workout-progress"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tasks Section -->
+        <section id="tasks" class="section">
+            <div class="section-header">
+                <h1>Task Management</h1>
+                <div class="header-actions">
+                    <button class="btn btn-secondary" onclick="app.exportData()" title="Export Data">
+                        <i class="fas fa-download"></i>
+                        Export
+                    </button>
+                    <input type="file" id="importFile" accept=".json" style="display: none;" onchange="app.importData(event)">
+                    <button class="btn btn-secondary" onclick="document.getElementById('importFile').click()" title="Import Data">
+                        <i class="fas fa-upload"></i>
+                        Import
+                    </button>
+                    <button class="btn btn-primary" id="addTaskBtn">
+                        <i class="fas fa-plus"></i>
+                        Add New Task
+                    </button>
+                </div>
+            </div>
+
+            <div class="task-filters">
+                <div class="filter-group">
+                    <button class="filter-btn active" data-filter="all">All</button>
+                    <button class="filter-btn" data-filter="pending">Pending</button>
+                    <button class="filter-btn" data-filter="completed">Completed</button>
+                    <button class="filter-btn" data-filter="overdue">Overdue</button>
+                </div>
+                <div class="priority-filter">
+                    <select id="priorityFilter">
+                        <option value="all">All Priorities</option>
+                        <option value="high">High Priority</option>
+                        <option value="medium">Medium Priority</option>
+                        <option value="low">Low Priority</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="tasksList" class="tasks-list"></div>
+        </section>
+
+        <!-- Calendar Section -->
+        <section id="calendar" class="section">
+            <div class="section-header">
+                <h1>Calendar</h1>
+                <div class="calendar-controls">
+                    <button id="prevMonth" class="btn btn-secondary">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <h2 id="currentMonth"></h2>
+                    <button id="nextMonth" class="btn btn-secondary">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+            <div id="calendarGrid" class="calendar-grid"></div>
+        </section>
+
+        <!-- Enhanced Workout Section -->
+        <section id="workout" class="section">
+            <div class="section-header">
+                <h1>Workout Dashboard</h1>
+                <div class="workout-header-actions">
+                    <button class="btn btn-secondary" id="workoutTemplatesBtn">
+                        <i class="fas fa-clipboard-list"></i>
+                        Templates
+                    </button>
+                    <button class="btn btn-secondary" id="exerciseLibraryBtn">
+                        <i class="fas fa-dumbbell"></i>
+                        Exercise Library
+                    </button>
+                    <button class="btn btn-primary" id="addWorkoutBtn">
+                        <i class="fas fa-plus"></i>
+                        Add Workout
+                    </button>
+                </div>
+            </div>
+
+            <!-- Workout Stats Overview -->
+            <div class="workout-stats-grid">
+                <div class="workout-stat-card">
+                    <div class="stat-icon workout-icon">
+                        <i class="fas fa-fire"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="totalWorkouts">0</h3>
+                        <p>Total Workouts</p>
+                    </div>
+                </div>
+                <div class="workout-stat-card">
+                    <div class="stat-icon workout-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="totalWorkoutTime">0h</h3>
+                        <p>Total Time</p>
+                    </div>
+                </div>
+                <div class="workout-stat-card">
+                    <div class="stat-icon workout-icon">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="weeklyGoal">0/7</h3>
+                        <p>Weekly Goal</p>
+                    </div>
+                </div>
+                <div class="workout-stat-card">
+                    <div class="stat-icon workout-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="workoutStreak">0</h3>
+                        <p>Day Streak</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Enhanced Timer Section -->
+            <div class="workout-timer-section">
+                <div class="timer-card enhanced-timer">
+                    <div class="timer-header">
+                        <h3>Workout Timer</h3>
+                        <div class="timer-mode-selector">
+                            <button class="timer-mode-btn active" data-mode="workout">Workout</button>
+                            <button class="timer-mode-btn" data-mode="rest">Rest</button>
+                            <button class="timer-mode-btn" data-mode="interval">Interval</button>
+                        </div>
+                    </div>
+                    <div class="timer-display-container">
+                        <div class="timer-display">
+                            <span id="timerDisplay">00:00:00</span>
+                        </div>
+                        <div class="timer-progress">
+                            <div class="progress-ring">
+                                <svg class="progress-ring-svg" width="120" height="120">
+                                    <circle class="progress-ring-circle-bg" cx="60" cy="60" r="54"></circle>
+                                    <circle class="progress-ring-circle" cx="60" cy="60" r="54"></circle>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="timer-controls">
+                        <button id="startTimer" class="btn btn-success">
+                            <i class="fas fa-play"></i>
+                            Start
+                        </button>
+                        <button id="pauseTimer" class="btn btn-warning">
+                            <i class="fas fa-pause"></i>
+                            Pause
+                        </button>
+                        <button id="resetTimer" class="btn btn-danger">
+                            <i class="fas fa-stop"></i>
+                            Reset
+                        </button>
+                        <button id="intervalSetup" class="btn btn-secondary">
+                            <i class="fas fa-cog"></i>
+                            Setup
+                        </button>
+                    </div>
+                    <div class="timer-presets">
+                        <button class="preset-btn" data-time="300">5 min</button>
+                        <button class="preset-btn" data-time="900">15 min</button>
+                        <button class="preset-btn" data-time="1800">30 min</button>
+                        <button class="preset-btn" data-time="2700">45 min</button>
+                        <button class="preset-btn" data-time="3600">60 min</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Workout Plan Tabs -->
+            <div class="workout-tabs">
+                <div class="tab-buttons">
+                    <button class="tab-btn active" data-tab="weekly">Weekly Plan</button>
+                    <button class="tab-btn" data-tab="templates">Templates</button>
+                    <button class="tab-btn" data-tab="history">History</button>
+                    <button class="tab-btn" data-tab="analytics">Analytics</button>
+                </div>
+            </div>
+
+            <!-- Weekly Plan Tab -->
+            <div class="tab-content active" id="weeklyTab">
+                <div class="workout-week-selector">
+                    <div class="week-navigation">
+                        <button class="btn btn-secondary" id="prevWeek">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <h3 id="currentWeek">This Week</h3>
+                        <button class="btn btn-secondary" id="nextWeek">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                    <div class="week-days">
+                        <button class="day-btn active" data-day="monday">Mon</button>
+                        <button class="day-btn" data-day="tuesday">Tue</button>
+                        <button class="day-btn" data-day="wednesday">Wed</button>
+                        <button class="day-btn" data-day="thursday">Thu</button>
+                        <button class="day-btn" data-day="friday">Fri</button>
+                        <button class="day-btn" data-day="saturday">Sat</button>
+                        <button class="day-btn" data-day="sunday">Sun</button>
+                    </div>
+                </div>
+                <div id="workoutTasks" class="workout-tasks"></div>
+            </div>
+
+            <!-- Templates Tab -->
+            <div class="tab-content" id="templatesTab">
+                <div class="templates-grid" id="workoutTemplatesGrid">
+                    <!-- Templates will be populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- History Tab -->
+            <div class="tab-content" id="historyTab">
+                <div class="workout-history" id="workoutHistoryList">
+                    <!-- History will be populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Analytics Tab -->
+            <div class="tab-content" id="analyticsTab">
+                <div class="analytics-grid">
+                    <div class="analytics-card">
+                        <h4>Weekly Progress</h4>
+                        <div class="progress-chart" id="weeklyProgressChart"></div>
+                    </div>
+                    <div class="analytics-card">
+                        <h4>Exercise Distribution</h4>
+                        <div class="exercise-distribution" id="exerciseDistribution"></div>
+                    </div>
+                    <div class="analytics-card">
+                        <h4>Performance Trends</h4>
+                        <div class="performance-trends" id="performanceTrends"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Timetable Section -->
+        <section id="timetable" class="section">
+            <div class="section-header">
+                <h1>Timetable Manager</h1>
+                <button class="btn btn-primary" id="addTimetableBtn">
+                    <i class="fas fa-plus"></i>
+                    Add Schedule
+                </button>
+            </div>
+
+            <div class="timetable-grid">
+                <div class="time-slots">
+                    <div class="time-header">Time</div>
+                    <div class="time-slot">06:00</div>
+                    <div class="time-slot">07:00</div>
+                    <div class="time-slot">08:00</div>
+                    <div class="time-slot">09:00</div>
+                    <div class="time-slot">10:00</div>
+                    <div class="time-slot">11:00</div>
+                    <div class="time-slot">12:00</div>
+                    <div class="time-slot">13:00</div>
+                    <div class="time-slot">14:00</div>
+                    <div class="time-slot">15:00</div>
+                    <div class="time-slot">16:00</div>
+                    <div class="time-slot">17:00</div>
+                    <div class="time-slot">18:00</div>
+                    <div class="time-slot">19:00</div>
+                    <div class="time-slot">20:00</div>
+                    <div class="time-slot">21:00</div>
+                    <div class="time-slot">22:00</div>
+                </div>
+                <div id="timetableContent" class="timetable-content"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Task Modal -->
+    <div id="taskModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Add New Task</h3>
+                <button class="close-btn" id="closeModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="taskForm">
+                <div class="form-group">
+                    <label for="taskTitle">Task Title</label>
+                    <input type="text" id="taskTitle" required>
+                </div>
+                <div class="form-group">
+                    <label for="taskDescription">Description</label>
+                    <textarea id="taskDescription" rows="3"></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="taskPriority">Priority</label>
+                        <select id="taskPriority">
+                            <option value="low">Low</option>
+                            <option value="medium">Medium</option>
+                            <option value="high">High</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="taskCategory">Category</label>
+                        <select id="taskCategory">
+                            <option value="general">General</option>
+                            <option value="work">Work</option>
+                            <option value="personal">Personal</option>
+                            <option value="workout">Workout</option>
+                            <option value="study">Study</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="taskDate">Due Date</label>
+                        <input type="date" id="taskDate">
+                    </div>
+                    <div class="form-group">
+                        <label for="taskTime">Due Time</label>
+                        <input type="time" id="taskTime">
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" id="cancelTask">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Task</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Day Detail Modal -->
+    <div id="dayDetailModal" class="modal day-detail-modal">
+        <div class="modal-content day-detail-content">
+            <div class="modal-header">
+                <h3 id="dayDetailTitle">Day Details</h3>
+                <button class="close-btn" onclick="app.closeDayDetailModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div id="dayDetailContent" class="day-detail-body">
+                <!-- Day detail content will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Exercise Library Modal -->
+    <div id="exerciseLibraryModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Exercise Library</h3>
+                <button class="close-btn" onclick="app.closeExerciseLibraryModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="exercise-library-content">
+                <div class="exercise-categories">
+                    <button class="category-btn active" data-category="all">All</button>
+                    <button class="category-btn" data-category="strength">💪 Strength</button>
+                    <button class="category-btn" data-category="cardio">❤️ Cardio</button>
+                    <button class="category-btn" data-category="flexibility">🧘 Flexibility</button>
+                    <button class="category-btn" data-category="core">🎯 Core</button>
+                </div>
+                <div id="exerciseList" class="exercise-list">
+                    <!-- Exercises will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Workout Template Modal -->
+    <div id="workoutTemplateModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="templateModalTitle">Create Workout Template</h3>
+                <button class="close-btn" onclick="app.closeWorkoutTemplateModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="workoutTemplateForm">
+                <div class="form-group">
+                    <label for="templateName">Template Name</label>
+                    <input type="text" id="templateName" required>
+                </div>
+                <div class="form-group">
+                    <label for="templateCategory">Category</label>
+                    <select id="templateCategory">
+                        <option value="strength">Strength Training</option>
+                        <option value="cardio">Cardio</option>
+                        <option value="hiit">HIIT</option>
+                        <option value="yoga">Yoga</option>
+                        <option value="mixed">Mixed</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="templateDuration">Duration (minutes)</label>
+                    <input type="number" id="templateDuration" min="5" max="180" value="30">
+                </div>
+                <div class="form-group">
+                    <label>Exercises</label>
+                    <div id="templateExercises" class="template-exercises">
+                        <!-- Exercises will be added here -->
+                    </div>
+                    <button type="button" class="btn btn-secondary" onclick="app.addExerciseToTemplate()">
+                        <i class="fas fa-plus"></i>
+                        Add Exercise
+                    </button>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="app.closeWorkoutTemplateModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Template</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Interval Timer Setup Modal -->
+    <div id="intervalSetupModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Interval Timer Setup</h3>
+                <button class="close-btn" onclick="app.closeIntervalSetupModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="intervalSetupForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="workInterval">Work Interval (seconds)</label>
+                        <input type="number" id="workInterval" value="45" min="5" max="300">
+                    </div>
+                    <div class="form-group">
+                        <label for="restInterval">Rest Interval (seconds)</label>
+                        <input type="number" id="restInterval" value="15" min="5" max="300">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="rounds">Number of Rounds</label>
+                        <input type="number" id="rounds" value="8" min="1" max="50">
+                    </div>
+                    <div class="form-group">
+                        <label for="sets">Number of Sets</label>
+                        <input type="number" id="sets" value="1" min="1" max="10">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="setRest">Rest Between Sets (seconds)</label>
+                    <input type="number" id="setRest" value="120" min="30" max="600">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="app.closeIntervalSetupModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Start Interval</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Enhanced Workout Modal -->
+    <div id="workoutModal" class="modal">
+        <div class="modal-content workout-modal-content">
+            <div class="modal-header">
+                <h3 id="workoutModalTitle">Add New Workout</h3>
+                <button class="close-btn" id="closeWorkoutModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="workoutForm">
+                <!-- Workout Details Section -->
+                <div class="form-section">
+                    <h4><i class="fas fa-dumbbell"></i> Workout Details</h4>
+                    <div class="form-group">
+                        <label for="workoutTitle">Workout Title *</label>
+                        <input type="text" id="workoutTitle" placeholder="Enter workout title..." required>
+                    </div>
+                    <div class="form-group">
+                        <label for="workoutDescription">Description</label>
+                        <textarea id="workoutDescription" rows="3" placeholder="Add workout description..."></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="workoutCategory">Category</label>
+                            <select id="workoutCategory">
+                                <option value="strength">💪 Strength Training</option>
+                                <option value="cardio">❤️ Cardio</option>
+                                <option value="hiit">🔥 HIIT</option>
+                                <option value="yoga">🧘 Yoga</option>
+                                <option value="flexibility">🤸 Flexibility</option>
+                                <option value="sports">⚽ Sports</option>
+                                <option value="mixed">🎯 Mixed</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="workoutPriority">Priority</label>
+                            <select id="workoutPriority">
+                                <option value="medium">Medium</option>
+                                <option value="high">High</option>
+                                <option value="low">Low</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="workoutDate">📅 Scheduled Date</label>
+                            <input type="date" id="workoutDate">
+                        </div>
+                        <div class="form-group">
+                            <label for="workoutTime">⏰ Time (Optional)</label>
+                            <input type="time" id="workoutTime">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Workout Structure Section -->
+                <div class="form-section">
+                    <h4><i class="fas fa-list-ol"></i> Workout Structure</h4>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="workoutType">Workout Type</label>
+                            <select id="workoutType">
+                                <option value="strength">💪 Strength Training</option>
+                                <option value="cardio">❤️ Cardio</option>
+                                <option value="hiit">🔥 HIIT</option>
+                                <option value="yoga">🧘 Yoga/Flexibility</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="intensityLevel">Intensity Level</label>
+                            <select id="intensityLevel">
+                                <option value="beginner">🟢 Beginner</option>
+                                <option value="intermediate">🟡 Intermediate</option>
+                                <option value="advanced">🔴 Advanced</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="estimatedDuration">Duration (minutes)</label>
+                        <input type="number" id="estimatedDuration" min="5" max="180" value="30">
+                    </div>
+                </div>
+
+                <!-- Exercise Selection Section -->
+                <div class="form-section">
+                    <h4><i class="fas fa-plus-circle"></i> Exercises</h4>
+                    <div class="exercise-selection">
+                        <div class="exercise-search">
+                            <input type="text" id="exerciseSearch" placeholder="Search exercises...">
+                            <button type="button" class="btn btn-secondary" id="browseExercises">
+                                <i class="fas fa-search"></i> Browse
+                            </button>
+                        </div>
+                        <div id="selectedExercises" class="selected-exercises">
+                            <!-- Selected exercises will appear here -->
+                        </div>
+                        <button type="button" class="btn btn-outline" id="addCustomExercise">
+                            <i class="fas fa-plus"></i> Add Custom Exercise
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Scheduling Options -->
+                <div class="form-section">
+                    <h4><i class="fas fa-calendar-alt"></i> Scheduling Options</h4>
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="isRecurring">
+                            <span class="checkmark"></span>
+                            Recurring Workout
+                        </label>
+                    </div>
+                    <div id="recurringOptions" class="recurring-options" style="display: none;">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="recurringType">Repeat</label>
+                                <select id="recurringType">
+                                    <option value="daily">Daily</option>
+                                    <option value="weekly">Weekly</option>
+                                    <option value="monthly">Monthly</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="recurringInterval">Every</label>
+                                <input type="number" id="recurringInterval" min="1" max="30" value="1">
+                            </div>
+                        </div>
+                        <div class="form-group" id="weeklyDaysGroup" style="display: none;">
+                            <label>Days of Week</label>
+                            <div class="day-selector">
+                                <label class="day-checkbox"><input type="checkbox" value="monday"> Mon</label>
+                                <label class="day-checkbox"><input type="checkbox" value="tuesday"> Tue</label>
+                                <label class="day-checkbox"><input type="checkbox" value="wednesday"> Wed</label>
+                                <label class="day-checkbox"><input type="checkbox" value="thursday"> Thu</label>
+                                <label class="day-checkbox"><input type="checkbox" value="friday"> Fri</label>
+                                <label class="day-checkbox"><input type="checkbox" value="saturday"> Sat</label>
+                                <label class="day-checkbox"><input type="checkbox" value="sunday"> Sun</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Workout Preview -->
+                <div class="form-section">
+                    <h4><i class="fas fa-eye"></i> Workout Preview</h4>
+                    <div id="workoutPreview" class="workout-preview">
+                        <div class="preview-card">
+                            <div class="preview-header">
+                                <span class="preview-priority medium">Medium</span>
+                                <span class="preview-title">Workout Title</span>
+                            </div>
+                            <div class="preview-category">Category: strength</div>
+                            <div class="preview-details">
+                                <div class="preview-detail">
+                                    <i class="fas fa-clock"></i>
+                                    <span>Duration: 30 min</span>
+                                </div>
+                                <div class="preview-detail">
+                                    <i class="fas fa-dumbbell"></i>
+                                    <span>Type: Strength Training</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" id="cancelWorkout">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Create Workout
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Exercise Selection Modal -->
+    <div id="exerciseSelectionModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Select Exercises</h3>
+                <button class="close-btn" id="closeExerciseSelection">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="exercise-selection-content">
+                <div class="exercise-filters">
+                    <button class="filter-btn active" data-category="all">All</button>
+                    <button class="filter-btn" data-category="strength">💪 Strength</button>
+                    <button class="filter-btn" data-category="cardio">❤️ Cardio</button>
+                    <button class="filter-btn" data-category="flexibility">🧘 Flexibility</button>
+                    <button class="filter-btn" data-category="core">🎯 Core</button>
+                </div>
+                <div id="exerciseLibraryList" class="exercise-library-list">
+                    <!-- Exercise list will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Exercise Modal -->
+    <div id="customExerciseModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add Custom Exercise</h3>
+                <button class="close-btn" id="closeCustomExercise">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="customExerciseForm">
+                <div class="form-group">
+                    <label for="customExerciseName">Exercise Name</label>
+                    <input type="text" id="customExerciseName" required>
+                </div>
+                <div class="form-group">
+                    <label for="customExerciseCategory">Category</label>
+                    <select id="customExerciseCategory">
+                        <option value="strength">Strength</option>
+                        <option value="cardio">Cardio</option>
+                        <option value="flexibility">Flexibility</option>
+                        <option value="core">Core</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="customExerciseSets">Sets</label>
+                        <input type="number" id="customExerciseSets" min="1" max="10" value="3">
+                    </div>
+                    <div class="form-group">
+                        <label for="customExerciseReps">Reps/Duration</label>
+                        <input type="text" id="customExerciseReps" placeholder="e.g., 12 or 30 sec">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="customExerciseNotes">Notes (Optional)</label>
+                    <textarea id="customExerciseNotes" rows="2" placeholder="Exercise instructions or notes..."></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" id="cancelCustomExercise">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Exercise</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notification Container -->
+    <div id="notificationContainer" class="notification-container"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
